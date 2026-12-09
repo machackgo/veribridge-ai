@@ -1,0 +1,47 @@
+# VeriBridge API on a single Oracle Cloud Always Free Ampere A1 VM (arm64).
+#
+#   caddy  : public :80/:443, automatic Let's Encrypt HTTPS for $API_DOMAIN,
+#            HTTP->HTTPS redirect, overwrites X-Forwarded-For with the real peer.
+#   api    : FastAPI container, reachable only on the internal network.
+#
+# Secrets live only in /opt/veribridge/api.env on the VM (chmod 600, never in git).
+services:
+  api:
+    image: ${API_IMAGE:-ghcr.io/machackgo/veribridge-api:latest}
+    env_file: /opt/veribridge/api.env
+    environment:
+      PORT: "8000"
+    restart: unless-stopped
+    expose:
+      - "8000"
+    # Leaves headroom on a 2 OCPU / 12 GB host for Caddy and the OS.
+    mem_limit: 9g
+    cpus: 1.8
+    shm_size: 1g          # Chromium needs more than the 64 MB default
+    tmpfs:
+      - /tmp:size=2g      # video uploads / frame extraction scratch space
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "5" }
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_DOMAIN: ${API_DOMAIN:-api.veribridgeai.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  caddy_data:
+  caddy_config:
