@@ -68,7 +68,7 @@ jobs:
           scp deploy/oracle/docker-compose.yml deploy/oracle/Caddyfile "ubuntu@$HOST:/opt/veribridge/"
           ssh "ubuntu@$HOST" "cd /opt/veribridge && \
             export API_IMAGE=${IMAGE}:${GITHUB_SHA} && \
-            echo API_IMAGE=\$API_IMAGE > .env && \
+            touch .env && grep -v '^API_IMAGE=' .env > .env.new; echo API_IMAGE=\$API_IMAGE >> .env.new && mv .env.new .env && \
             docker compose pull api && docker compose up -d && \
             for i in \$(seq 1 30); do \
               s=\$(docker inspect -f '{{.State.Health.Status}}' \$(docker compose ps -q api)); \

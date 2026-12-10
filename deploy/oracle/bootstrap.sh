@@ -5,11 +5,8 @@ set -euo pipefail
 
 APP_DIR=/opt/veribridge
 
-# 1. Docker Engine + compose plugin (official convenience script, arm64 aware).
-if ! command -v docker >/dev/null; then
-  curl -fsSL https://get.docker.com | sh
-fi
-usermod -aG docker ubuntu
+# 0. Let cloud-init (package updates, SSH hardening) finish so apt is not locked.
+cloud-init status --wait >/dev/null 2>&1 || true
 
 # 2. Oracle's Ubuntu images ship iptables rules that REJECT everything except
 #    SSH. Open 80/443 above the REJECT rule and persist it. (The VCN security
@@ -20,8 +17,16 @@ for port in 80 443; do
 done
 iptables -C INPUT -p udp --dport 443 -j ACCEPT 2>/dev/null \
   || iptables -I INPUT 5 -p udp --dport 443 -j ACCEPT
-DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent
-netfilter-persistent save
+if ! command -v docker >/dev/null; then   # persist only while Docker's runtime rules do not exist yet
+  DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent
+  netfilter-persistent save
+fi
+
+# 2b. Docker Engine + compose plugin (official convenience script, arm64 aware).
+if ! command -v docker >/dev/null; then
+  curl -fsSL https://get.docker.com | sh
+fi
+usermod -aG docker ubuntu
 
 # 3. 4 GB swap as a safety net for large video / model jobs.
 if ! swapon --show | grep -q /swapfile; then
