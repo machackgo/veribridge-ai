@@ -115,6 +115,14 @@ def create_app() -> FastAPI:
         # header; see Starlette CVE-2026-48710 / CVE-2026-54282).
         if request.scope.get("path", "").startswith(f"{settings.api_v1_prefix}/public/"):
             response.headers["Cache-Control"] = "no-store"
+        # Transport hardening in production. Some hosts (managed container
+        # platforms) have no reverse proxy of ours to add these, so the app
+        # sets them itself; a proxy that also sets them simply overrides.
+        if settings.is_production:
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+            )
+            response.headers.setdefault("X-Content-Type-Options", "nosniff")
         return response
 
     app.add_middleware(

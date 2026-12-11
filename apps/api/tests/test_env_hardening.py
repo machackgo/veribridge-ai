@@ -412,3 +412,23 @@ def test_uvicorn_access_formatter_still_works_after_redaction() -> None:
     assert _FAKE_TOKEN not in formatted
     assert f"/api/v1/public/access/{REDACTED}/export" in formatted
     assert "200" in formatted
+
+
+# ── Transport security headers ───────────────────────────────────────────────
+
+
+def test_security_headers_in_production(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.main import create_app
+
+    monkeypatch.setattr(cfg.settings, "environment", "production")
+    r = TestClient(create_app()).get("/api/v1/health")
+    assert "max-age=" in r.headers.get("strict-transport-security", "")
+    assert r.headers.get("x-content-type-options") == "nosniff"
+
+
+def test_no_hsts_outside_production(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.main import create_app
+
+    monkeypatch.setattr(cfg.settings, "environment", "development")
+    r = TestClient(create_app()).get("/api/v1/health")
+    assert "strict-transport-security" not in r.headers

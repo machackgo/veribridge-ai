@@ -1,0 +1,54 @@
+name: API — test + build image (amd64, Azure Container Apps)
+
+# Builds the same apps/api Dockerfile for x86_64 hosts (Azure Container Apps).
+# Only builds and pushes an image; it deploys nothing.
+on:
+  push:
+    branches: [main, infra/free-tier-backend-hosting]
+    paths:
+      - "apps/api/**"
+      - ".github/workflows/build-api-image-amd64.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: build-api-amd64-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/veribridge-api
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/api } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13.5", cache: pip, cache-dependency-path: apps/api/requirements.txt }
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
+      - run: python -m pytest -q -p no:cacheprovider
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: docker/build-push-action@v6
+        with:
+          context: apps/api
+          platforms: linux/amd64
+          push: true
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          tags: |
+            ${{ env.IMAGE }}:amd64-${{ github.sha }}
+            ${{ env.IMAGE }}:amd64-latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
