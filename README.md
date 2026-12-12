@@ -192,8 +192,9 @@ Notes:
 - **Reconciling 5,180 / 5,181 / 5,182.** 5,180 is the merged `main` suite above (5,194 tests:
   5,180 passed, 14 skipped). The Azure branch added 2 tests (production security headers), making
   5,196. Its first green CI run reported **5,181 passed, 15 skipped** because the runner had no
-  `ffmpeg`, so the one `ffmpeg` media test skipped (5,182 − 1). With `ffmpeg` installed in CI the
-  expected result is **5,182 passed, 14 skipped**; the CI log prints every skip reason (`-rs`).
+  `ffmpeg`, so the one `ffmpeg` media test skipped (5,182 − 1). With `ffmpeg` installed, CI reports
+  **5,182 passed, 14 skipped** (2026-12-12, run 48924272856), and its log lists the 14 skips: the
+  11 OCR and 3 opt-in visual-reasoning tests described above.
 
 ## Local setup
 

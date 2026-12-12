@@ -16,7 +16,7 @@ on which host, and the results. Raw, redacted excerpts are in
 | Live-site walkthrough, signed in, desktop and iPhone 13 | `https://veribridgeai.com` | **76/76 page loads** (38 pages × 2 viewports) |
 | Chrome extension v1.0.2 (published) host allow-list | package source | accepts `https://api.veribridgeai.com` |
 | Calls to the old Render host from the live site | browser network log | **none** |
-| API automated test suite (CI, before the image build) | GitHub Actions | see [Automated tests](#automated-tests) |
+| API automated test suite (CI, before the image build) | GitHub Actions | **5,182 passed, 14 skipped, 0 failed** |
 | User data after QA clean-up | Supabase (read-only counts) | every table back to its pre-migration count; published reports and passports unchanged |
 
 ## 1. Public smoke checks (13)
@@ -106,7 +106,7 @@ screen-picker, so the recording upload was not exercised by the automated checks
 | `main` before the migration (README, 2026-11-10, macOS) | 5,180 | 14 | baseline: 5,194 tests |
 | Production image, arm64 (2026-12-09) | 5,180 | 14 | same code as `main` |
 | PR #99 CI, first green run (2026-12-11, `786c7f58`) | 5,181 | 15 | +2 new security-header tests; the runner had no `ffmpeg`, so 1 media test skipped |
-| PR #99 CI with `ffmpeg` installed | see the PR's latest CI run | | expected 5,182 passed, 14 skipped |
+| PR #99 CI with `ffmpeg` installed (2026-12-12, run [48924272856](https://github.com/machackgo/veribridge-ai/actions/runs/48924272856)) | **5,182** | **14** | matches the image: 5,196 tests in total |
 
 The 14 expected skips are 11 OCR tests that need `pytesseract` and 3 opt-in visual-reasoning smoke
 tests; CI prints each skip reason.
