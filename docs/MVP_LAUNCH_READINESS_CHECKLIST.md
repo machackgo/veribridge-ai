@@ -1,5 +1,10 @@
 # MVP Launch Readiness Checklist — veribridgeai.com
 
+> **Historical (Render era).** Since 2026-12-11 the API runs on Azure Container Apps, with
+> `api.veribridgeai.com` as a CNAME to the container app and a managed certificate. For current
+> DNS, deployment and rollback steps use
+> [`deployment/AZURE_CONTAINER_APPS.md`](deployment/AZURE_CONTAINER_APPS.md).
+
 Production domain integration for:
 
 - Web app: `https://veribridgeai.com` and `https://www.veribridgeai.com`

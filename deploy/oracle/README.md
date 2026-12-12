@@ -1,5 +1,10 @@
 # VeriBridge API — Oracle Cloud Always Free deployment
 
+> **Not in use.** This alternative was prepared while Oracle had no Always Free Ampere capacity;
+> no Oracle VM was ever created. Production runs on Azure Container Apps since 2026-12-11; see
+> [`docs/deployment/AZURE_CONTAINER_APPS.md`](../../docs/deployment/AZURE_CONTAINER_APPS.md).
+> The matching workflow (`.github/workflows/deploy-api.yml`) runs only when started by hand.
+
 Replaces the Render web service `veribridge-api` (Standard plan, 1 CPU / 2 GB,
 suspended for billing since 2026-09-30). The Vercel frontend, Supabase
 (database, auth, storage) and transactional email are unchanged.

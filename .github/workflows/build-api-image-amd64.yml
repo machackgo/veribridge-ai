@@ -31,7 +31,9 @@ jobs:
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install -r requirements.txt
       # Same model the image bakes in (the app loads it local-only), so tests see the real runtime
       - run: python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
-      - run: python -m pytest -q -p no:cacheprovider
+      # ffmpeg is in the runtime image; without it one media regression test skips
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: python -m pytest -q -rs -p no:cacheprovider
 
   build:
     needs: test

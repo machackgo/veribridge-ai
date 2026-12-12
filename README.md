@@ -13,17 +13,20 @@ per claimed skill, with an explicit statement of how the candidate relates to th
 student decides what to publish on a public **Work Passport**. Recruiters search published passports
 and organise candidates in a recruiter workspace.
 
-> **Service status (2026-11-11).**
-> - The website at <https://veribridgeai.com> is live in **portfolio-preview mode**: a banner on
->   every page says the backend is paused. The landing page and its product demonstration (clearly
->   labelled sample data), the recruiter and extension information pages, the privacy policy and
->   the sample university dashboards work without the API.
+> **Service status (2026-12-11): live.**
+> - The website at <https://veribridgeai.com> (Vercel) is fully live, including sign-in, student
+>   and recruiter workspaces, Work Passports and public report links.
+> - The API runs at <https://api.veribridgeai.com> on **Microsoft Azure Container Apps**: a Docker
+>   image built by GitHub Actions, a custom domain with a managed TLS certificate, and
+>   scale-to-zero (at most one replica). The first request after about five idle minutes takes about
+>   11 seconds while the container starts; warm requests take a fraction of a second.
+> - On 2026-12-11 the API moved from Render (suspended for billing) to Azure. The
+>   Supabase database, auth and storage were unchanged, and no user data was migrated or lost.
+>   Verification evidence: [`docs/deployment/PRODUCTION_VERIFICATION_2026-12-11.md`](docs/deployment/PRODUCTION_VERIFICATION_2026-12-11.md).
+>   Operations: [`docs/deployment/AZURE_CONTAINER_APPS.md`](docs/deployment/AZURE_CONTAINER_APPS.md).
 > - The [Chrome Web Store listing](https://chromewebstore.google.com/detail/veribridge-website-proof/gdogdgnaioldjldljniffcmkcdpdjlme)
->   for the recorder extension is live.
-> - The hosted API (Render) is **suspended** and returns `503`. Workspaces after sign-in, shared
->   reports and passports, and every other data-backed page are unavailable on the hosted site until
->   it is resumed; they show an "unavailable" message rather than a raw error.
-> - Everything in this repository can still be run locally (see [Local setup](#local-setup)).
+>   for the recorder extension is live; the published version (1.0.2) accepts the new API host.
+> - Everything in this repository can also be run locally (see [Local setup](#local-setup)).
 
 ## Demo
 
@@ -33,7 +36,8 @@ The repository has no screenshots of the web app or a recorded demo. To see the 
 - the [Chrome Web Store listing](https://chromewebstore.google.com/detail/veribridge-website-proof/gdogdgnaioldjldljniffcmkcdpdjlme)
   for the recorder extension, whose store images are kept in
   [`apps/extension/store-assets`](apps/extension/store-assets);
-- a local instance (see [Local setup](#local-setup)), since the hosted API is suspended.
+- the live product: sign in at <https://veribridgeai.com/login> (email one-time code);
+- a local instance (see [Local setup](#local-setup)).
 
 ## Architecture
 
@@ -41,7 +45,7 @@ The repository has no screenshots of the web app or a recorded demo. To see the 
 flowchart LR
   B["Browser"] --> W["Next.js web app<br/>(Vercel)"]
   X["Chrome MV3 extension"] <--> W
-  W -->|"Bearer JWT"| A["FastAPI<br/>(Render)"]
+  W -->|"Bearer JWT"| A["FastAPI in Docker<br/>(Azure Container Apps)"]
   X -->|"Bearer JWT"| A
   B --> SA["Supabase Auth"]
   A --> SA
@@ -55,7 +59,7 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | [`apps/web`](apps/web) | Next.js 16 (App Router, React 19, TypeScript, Tailwind) on Vercel: student, recruiter and public pages |
-| [`apps/api`](apps/api) | FastAPI service on Render: evidence analysis, reports, passports, recruiter workspace |
+| [`apps/api`](apps/api) | FastAPI service (Docker image on Azure Container Apps): evidence analysis, reports, passports, recruiter workspace |
 | [`apps/api/app/db/migrations`](apps/api/app/db/migrations) | Postgres schema: 78 ordered SQL migration files (`001`–`073`, then the hardening migrations `074a`–`074e`: `074a`/`074b` conditional policy hardening, `074c` removal of two production-only evidence-access policies, `074d` access-grant lifecycle, `074e` removal of direct `users` self-updates). RLS is enabled on every table the migrations create, including the four proof/video tables added in migration 073; access is API-mediated with the service role. |
 | [`apps/extension`](apps/extension) | Chrome Manifest V3 "Website Proof Recorder" |
 | [`packages/shared`](packages/shared) | Recorder contract shared by the extension and the web app's tests |
@@ -73,7 +77,10 @@ auth flow.
 | [`apps/extension`](apps/extension) | Chrome MV3 recorder extension: TypeScript sources in `src/`, tests, release scripts, icons and Chrome Web Store images |
 | [`packages/shared`](packages/shared) | The recorder contract shared by the extension and the web app's tests |
 | [`docs`](docs) | Architecture, specs, security spec, QA checklists, Chrome Web Store material, research notes, and design prototypes (`docs/design`, not deployed) |
-| [`infra`](infra) | Empty placeholders for Docker and GitHub Actions (no CI yet) |
+| [`.github/workflows`](.github/workflows) | API CI: tests, then the amd64 Docker image for Azure (`build-api-image-amd64.yml`); an inactive manual Oracle workflow (`deploy-api.yml`) |
+| [`docs/deployment`](docs/deployment) | Azure deployment and rollback runbook, production verification evidence |
+| [`deploy`](deploy) | `deploy/azure`: idempotent Container Apps deploy script; `deploy/oracle`: alternative self-hosted setup (not in use) |
+| [`infra`](infra) | Empty placeholders |
 | [`scripts`](scripts) | Empty placeholder |
 | [`docs/history`](docs/history) | Historical design audits and a manual QA checklist from earlier development phases |
 | `.env.example` | Legacy root environment template; use the per-app `apps/api/.env.example` and `apps/web/.env.example` |
@@ -87,24 +94,23 @@ Status key:
 - **PARTIAL**: works but depends on optional configuration, or is off by default.
 - **PROTOTYPE**: UI backed by sample or local mock data.
 - **PLANNED**: not built.
-- **SUSPENDED-SERVICE**: implemented, but the hosted backend is currently off.
 
 | Feature | Status | Where in the code |
 |---|---|---|
 | Landing page | IMPLEMENTED (live) | `apps/web/src/app/page.tsx`, `apps/web/components/landing-v2` |
-| Sign-in: email OTP and Google OAuth via Supabase Auth | IMPLEMENTED / SUSPENDED-SERVICE (hosted) | `apps/web/src/app/login/page.tsx`, `apps/api/app/core/auth.py` |
-| Projects and Verified Build Report | IMPLEMENTED / SUSPENDED-SERVICE | `apps/api/app/services/vbr_student_report.py`, `apps/web/src/app/student/vbr` |
+| Sign-in: email OTP and Google OAuth via Supabase Auth | IMPLEMENTED (live) | `apps/web/src/app/login/page.tsx`, `apps/api/app/core/auth.py` |
+| Projects and Verified Build Report | IMPLEMENTED (live) | `apps/api/app/services/vbr_student_report.py`, `apps/web/src/app/student/vbr` |
 | GitHub proof (repository analysis via the GitHub API) | IMPLEMENTED | `apps/api/app/api/v1/endpoints/github_proofs.py`, `apps/api/app/services/extension_proof_github_analysis_service.py` |
 | Website proof: extension recording, live-site check, Playwright browser verification | IMPLEMENTED | `apps/extension`, `apps/api/app/services/website_browser_verification_executor_service.py` |
 | Website semantic verification (sentence-transformers similarity plus expected-output matching) | IMPLEMENTED | `apps/api/app/services/website_semantic_similarity_service.py`, `apps/api/app/services/website_expected_output_match_service.py` |
 | Document proof (PDF / DOCX) | IMPLEMENTED | `apps/api/app/api/v1/endpoints/document_proofs.py` |
 | Project Defense (recorded Q&A about the project) | PARTIAL: transcription needs `TRANSCRIPTION_PROVIDER` (default `none`) | `apps/api/app/api/v1/endpoints/vbr_project_defense.py`, `apps/api/app/services/transcript_refinement_service.py` |
 | Candidate attribution (project evidence kept separate from candidate ownership) | IMPLEMENTED | `apps/api/app/services/candidate_attribution_service.py`, migration `071` |
-| Work Passport `/p/{slug}` with granular disclosure and privacy switch | IMPLEMENTED / SUSPENDED-SERVICE | `apps/api/app/services/vbr_work_passport_service.py`, `apps/api/app/services/passport_disclosure.py` |
-| Public report links `/vbr/report/{token}` (publish / unpublish) | IMPLEMENTED / SUSPENDED-SERVICE | `apps/api/app/services/vbr_public_project_report.py` |
+| Work Passport `/p/{slug}` with granular disclosure and privacy switch | IMPLEMENTED (live) | `apps/api/app/services/vbr_work_passport_service.py`, `apps/api/app/services/passport_disclosure.py` |
+| Public report links `/vbr/report/{token}` (publish / unpublish) | IMPLEMENTED (live) | `apps/api/app/services/vbr_public_project_report.py` |
 | Beam links and QR cards | IMPLEMENTED | `apps/api/app/services/beam_link_service.py` |
 | Evidence-derived skill gaps | IMPLEMENTED | `apps/api/app/api/v1/endpoints/skill_gaps.py` |
-| Recruiter workspace: search, connections, hiring briefs, interview workspace, talent pools, saved searches, comparisons | IMPLEMENTED / SUSPENDED-SERVICE | `apps/api/app/services/recruiter_*`, `apps/web/src/app/recruiters` |
+| Recruiter workspace: search, connections, hiring briefs, interview workspace, talent pools, saved searches, comparisons | IMPLEMENTED (live) | `apps/api/app/services/recruiter_*`, `apps/web/src/app/recruiters` |
 | Admin quality review and role management | IMPLEMENTED | `apps/api/app/api/v1/endpoints/admin_quality_review.py`, `admin_user_roles.py` |
 | LLM claim synthesis (Anthropic or a local OpenAI-compatible server) | PARTIAL: off by default; deterministic fallback | `apps/api/app/services/llm_proof_synthesis_service.py` |
 | OCR / visual frame analysis | PARTIAL: optional providers, default `none` | `apps/api/app/services/workflow_visual_analysis_service.py` |
@@ -138,10 +144,12 @@ Status key:
 - **Secrets.** Secrets live only in untracked `.env` files and in the hosting dashboards. The web
   app must never receive `SUPABASE_SERVICE_ROLE_KEY`. In production the API refuses its
   development demo-user fallback.
-- **Deployment guards.** `ENVIRONMENT` is normalised and must be a known value, and a Render process
-  must run as `production`. In production the API refuses to start if the demo fallback is enabled
+- **Deployment guards.** `ENVIRONMENT` is normalised and must be a known value, and a process on a
+  Render process must run as `production` (Azure sets `ENVIRONMENT=production` explicitly in the
+  container app's secrets). In production the API refuses to start if the demo fallback is enabled
   or `CORS_ALLOWED_ORIGINS` is empty or contains a wildcard, `null` or a local/private origin; it
-  does not mount the docs or debug routes, and public report and access tokens are redacted from its logs. The web app
+  does not mount the docs or debug routes, it sends HSTS and `nosniff` and hides the server banner,
+  and public report and access tokens are redacted from its logs. The web app
   sends baseline security headers (`nosniff`, `X-Frame-Options: DENY` with `frame-ancestors 'none'`,
   Referrer-Policy, Permissions-Policy, HSTS), not a full Content-Security-Policy.
 
@@ -176,8 +184,16 @@ Notes:
   test is intentionally left unchanged.
 - Playwright suites exist in `apps/web/e2e` (mocked), `apps/web/e2e-local` (local stack) and
   `apps/web/e2e-prod` (the live site; it needs QA sessions and `VB_PROD_REPORT_TOKEN_*`). None of
-  them were part of the results above, and the production suites cannot run while the API is suspended.
-- No CI is configured. Run the suites locally.
+  them were part of the results above. The production checks run at the Azure cutover are listed
+  in [`docs/deployment/PRODUCTION_VERIFICATION_2026-12-11.md`](docs/deployment/PRODUCTION_VERIFICATION_2026-12-11.md).
+- **CI (API only).** `.github/workflows/build-api-image-amd64.yml` runs the API suite on GitHub
+  Actions (ubuntu-24.04, Python 3.13.5, CPU PyTorch, MiniLM model and `ffmpeg` installed to match
+  the production image) before building the Docker image. Web and extension suites run locally.
+- **Reconciling 5,180 / 5,181 / 5,182.** 5,180 is the merged `main` suite above (5,194 tests:
+  5,180 passed, 14 skipped). The Azure branch added 2 tests (production security headers), making
+  5,196. Its first green CI run reported **5,181 passed, 15 skipped** because the runner had no
+  `ffmpeg`, so the one `ffmpeg` media test skipped (5,182 − 1). With `ffmpeg` installed in CI the
+  expected result is **5,182 passed, 14 skipped**; the CI log prints every skip reason (`-rs`).
 
 ## Local setup
 
@@ -239,14 +255,14 @@ cp .env.example .env.local              # then fill in values
 npm run dev                             # http://localhost:3000
 ```
 
-Variables in `apps/web/.env.example`:
+Variables in `apps/web/.env.example` (production: `NEXT_PUBLIC_API_URL=https://api.veribridgeai.com`):
 
 - `NEXT_PUBLIC_API_URL` / `NEXT_PUBLIC_API_BASE_URL` (e.g. `http://localhost:8000`)
 - `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - optional: `NEXT_PUBLIC_RECORDER_EXTENSION_STORE_URL`, `NEXT_PUBLIC_OTP_CODE_LENGTH`
 - optional: `NEXT_PUBLIC_SERVICE_STATUS=paused` shows the site-wide "backend paused" banner and
-  replaces raw network errors with a paused-service message (set on the hosted site while the API
-  is suspended; leave empty otherwise)
+  replaces raw network errors with a paused-service message (used on the hosted site while the API
+  was suspended in Nov–Dec 2026; empty in production now)
 
 ### 4. Extension (`apps/extension`)
 
@@ -266,8 +282,15 @@ See [`apps/extension/README.md`](apps/extension/README.md) for details.
   in the approve response. The web UI does not yet display or send that link, so delivering it to the recruiter is a
   manual step today.
 
-- **The hosted API is suspended.** Hosted sign-in and every data-backed page are unavailable until it resumes.
-- **No CI, and no migration runner.** Migrations are applied by hand, in order.
+- **Cold starts.** The API scales to zero to stay within free hosting limits. The first request
+  after about five idle minutes waits about 11 seconds; the web app shows its normal loading state.
+- **Two known API defects** (present before the Azure move, unchanged by it): a brand-new user's
+  very first `/me/permissions` call can return `500` (the audit write precedes the `users` row; the
+  retry succeeds), and a document whose text extraction fails returns `500` instead of a failed
+  status (the status value violates a check constraint).
+- **CI covers the API only, and there is no migration runner.** Web and extension suites run
+  locally. Migrations are applied by hand, in order. Azure releases are a manual, verified step
+  (see the runbook).
 - **Public report links have no expiry.** Tokens are stored as plain values in
   `vbr_projects.public_report_token`; revocation means unpublishing.
 - **Known issue in website semantic verification.** If the sentence-transformers model is

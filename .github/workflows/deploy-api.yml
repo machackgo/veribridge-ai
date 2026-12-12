@@ -1,12 +1,9 @@
-name: API — test, build (arm64), deploy
+name: API — Oracle arm64 deploy (inactive, manual only)
 
+# INACTIVE. Production runs on Azure Container Apps (see docs/deployment/AZURE_CONTAINER_APPS.md).
+# This workflow targets the alternative self-hosted Oracle setup in deploy/oracle and needs the
+# OCI_* secrets and an Oracle VM, neither of which exists. It runs only when started by hand.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "apps/api/**"
-      - "deploy/oracle/**"
-      - ".github/workflows/deploy-api.yml"
   workflow_dispatch:
 
 concurrency:
