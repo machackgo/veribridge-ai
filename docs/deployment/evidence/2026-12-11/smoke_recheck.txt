@@ -1,0 +1,16 @@
+# Public smoke checks re-run against https://api.veribridgeai.com at 2026-12-12T03:17:09Z
+PASS  health 200 over verified TLS  status=200
+PASS  HSTS header  
+PASS  server header hidden  
+PASS  database reachable (/health/dependencies)  status=200 db=ok
+PASS  CORS allows veribridgeai.com  status=200
+PASS  CORS rejects foreign origin  status=400 acao=None
+PASS  protected route rejects anonymous  status=401
+PASS  protected route rejects forged token  status=401
+PASS  recruiter route rejects anonymous  status=401
+PASS  /docs not exposed in production  status=404
+PASS  /openapi.json not exposed in production  status=404
+PASS  /api/v1/debug/health not exposed in production  status=404
+PASS  unknown public report token -> 404  status=404
+
+SMOKE 13/13 passed

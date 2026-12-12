@@ -116,7 +116,8 @@ WHAT TO VERIFY
 • Nothing is recorded before step 5's Chrome screen-picker consent.
 • The floating "VB" bar is visible on the recorded site during capture.
 • All network traffic from the extension goes only to
-  https://veribridge-api.onrender.com (VeriBridge's API).
+  https://api.veribridgeai.com (VeriBridge's API; before 2026-12-11 the API was
+  https://veribridge-api.onrender.com, which the extension still accepts).
 • Uninstalling the extension removes all local state.
 
 The extension is inert on ordinary browsing: without a started proof session

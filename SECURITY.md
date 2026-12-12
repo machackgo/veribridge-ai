@@ -42,7 +42,7 @@ In scope:
 
 Out of scope:
 
-- third-party services the project uses (Supabase, Vercel, Render, GitHub, the Chrome Web Store).
+- third-party services the project uses (Supabase, Vercel, Microsoft Azure, Render, GitHub, the Chrome Web Store).
   Report those to the vendor;
 - vulnerabilities in dependencies with no demonstrated impact on this project. Please report
   them upstream;

@@ -1,0 +1,82 @@
+# Live-site walkthrough on https://veribridgeai.com, desktop and iPhone 13 viewports, 2026-12-11.
+# Signed in as a temporary QA account (deleted afterwards). Only GET requests were allowed to reach the API;
+# the one blocked non-GET call was the passport view counter. Passport slugs, report tokens and IDs redacted.
+# api = API calls answered OK / API calls made by the page.
+desktop  public    PASS doc=200 api=0ok/0   /
+desktop  public    PASS doc=200 api=0ok/0   /login
+desktop  public    PASS doc=200 api=0ok/0   /privacy
+desktop  public    PASS doc=200 api=0ok/0   /extension
+desktop  public    PASS doc=200 api=0ok/0   /extension/privacy
+desktop  public    PASS doc=200 api=0ok/0   /extension/support
+desktop  public    PASS doc=200 api=0ok/0   /recruiters
+desktop  public    PASS doc=200 api=1ok/1   /p/<passport-1>
+desktop  public    PASS doc=200 api=1ok/1   /p/<passport-2>
+desktop  public    PASS doc=200 api=1ok/1   /p/<passport-3>
+desktop  public    PASS doc=200 api=1ok/1   /p/<passport-1>/skills/python
+desktop  public    PASS doc=200 api=0ok/1   /vbr/report/<token>
+desktop  public    PASS doc=200 api=0ok/1   /vbr/report/<token>
+desktop  public    PASS doc=200 api=0ok/1   /vbr/report/<token>
+desktop  public    PASS doc=200 api=0ok/1   /vbr/report/<token>
+desktop  student   PASS doc=200 api=19ok/19 /dashboard -> /student
+desktop  student   PASS doc=200 api=19ok/19 /student
+desktop  student   PASS doc=200 api=19ok/19 /student/vbr -> /student
+desktop  student   PASS doc=200 api=1ok/1   /student/proofs/documents
+desktop  student   PASS doc=200 api=1ok/1   /student/proofs/github
+desktop  student   PASS doc=200 api=1ok/1   /student/proofs/website
+desktop  student   PASS doc=200 api=1ok/1   /student/proofs/project-defense
+desktop  student   PASS doc=200 api=2ok/2   /student/vbr/passport
+desktop  student   PASS doc=200 api=1ok/1   /student/vbr/passport/vault
+desktop  student   PASS doc=200 api=2ok/2   /student/vbr/passport/profile
+desktop  student   PASS doc=200 api=1ok/1   /student/vbr/passport/privacy
+desktop  student   PASS doc=200 api=0ok/0   /student/account
+desktop  student   PASS doc=200 api=0ok/0   /student/settings
+desktop  student   PASS doc=200 api=0ok/0   /dashboard/passport
+desktop  student   PASS doc=200 api=1ok/1   /dashboard/passport/analytics
+desktop  student   PASS doc=200 api=0ok/0   /dashboard/passport/skills
+desktop  student   PASS doc=200 api=0ok/0   /dashboard/profile -> /student/account
+desktop  student   PASS doc=200 api=0ok/0   /dashboard/settings -> /student/settings
+desktop  student   PASS doc=200 api=2ok/2   /student/vbr/projects/<uuid>/report
+desktop  recruiter PASS doc=200 api=2ok/2   /recruiters/search
+desktop  recruiter PASS doc=200 api=1ok/1   /recruiters/pools
+desktop  recruiter PASS doc=200 api=1ok/1   /recruiters/workspace
+desktop  recruiter PASS doc=200 api=1ok/1   /recruiters/saved-searches
+mobile   public    PASS doc=200 api=0ok/0   /
+mobile   public    PASS doc=200 api=0ok/0   /login
+mobile   public    PASS doc=200 api=0ok/0   /privacy
+mobile   public    PASS doc=200 api=0ok/0   /extension
+mobile   public    PASS doc=200 api=0ok/0   /extension/privacy
+mobile   public    PASS doc=200 api=0ok/0   /extension/support
+mobile   public    PASS doc=200 api=0ok/0   /recruiters
+mobile   public    PASS doc=200 api=1ok/1   /p/<passport-1>
+mobile   public    PASS doc=200 api=1ok/1   /p/<passport-2>
+mobile   public    PASS doc=200 api=1ok/1   /p/<passport-3>
+mobile   public    PASS doc=200 api=1ok/1   /p/<passport-1>/skills/python
+mobile   public    PASS doc=200 api=0ok/1   /vbr/report/<token>
+mobile   public    PASS doc=200 api=0ok/1   /vbr/report/<token>
+mobile   public    PASS doc=200 api=0ok/1   /vbr/report/<token>
+mobile   public    PASS doc=200 api=0ok/1   /vbr/report/<token>
+mobile   student   PASS doc=200 api=19ok/19 /dashboard -> /student
+mobile   student   PASS doc=200 api=19ok/19 /student
+mobile   student   PASS doc=200 api=19ok/19 /student/vbr -> /student
+mobile   student   PASS doc=200 api=1ok/1   /student/proofs/documents
+mobile   student   PASS doc=200 api=1ok/1   /student/proofs/github
+mobile   student   PASS doc=200 api=1ok/1   /student/proofs/website
+mobile   student   PASS doc=200 api=1ok/1   /student/proofs/project-defense
+mobile   student   PASS doc=200 api=2ok/2   /student/vbr/passport
+mobile   student   PASS doc=200 api=1ok/1   /student/vbr/passport/vault
+mobile   student   PASS doc=200 api=2ok/2   /student/vbr/passport/profile
+mobile   student   PASS doc=200 api=1ok/1   /student/vbr/passport/privacy
+mobile   student   PASS doc=200 api=0ok/0   /student/account
+mobile   student   PASS doc=200 api=0ok/0   /student/settings
+mobile   student   PASS doc=200 api=0ok/0   /dashboard/passport
+mobile   student   PASS doc=200 api=1ok/1   /dashboard/passport/analytics
+mobile   student   PASS doc=200 api=0ok/0   /dashboard/passport/skills
+mobile   student   PASS doc=200 api=0ok/0   /dashboard/profile -> /student/account
+mobile   student   PASS doc=200 api=0ok/0   /dashboard/settings -> /student/settings
+mobile   student   PASS doc=200 api=2ok/2   /student/vbr/projects/<uuid>/report
+mobile   recruiter PASS doc=200 api=2ok/2   /recruiters/search
+mobile   recruiter PASS doc=200 api=1ok/1   /recruiters/pools
+mobile   recruiter PASS doc=200 api=1ok/1   /recruiters/workspace
+mobile   recruiter PASS doc=200 api=1ok/1   /recruiters/saved-searches
+blocked non-GET API calls: [('POST', 'view')]
+LIVE SITE E2E 76/76 pages passed

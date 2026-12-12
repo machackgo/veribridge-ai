@@ -16,7 +16,7 @@ flowchart LR
     W["Next.js 16 web app<br/>apps/web"]
   end
 
-  subgraph Render
+  subgraph Azure["Azure Container Apps (Docker, scale to zero)"]
     A["FastAPI service<br/>apps/api"]
     PW["Playwright (Chromium)<br/>website verification"]
     ST["sentence-transformers<br/>semantic similarity"]
@@ -145,10 +145,12 @@ sequenceDiagram
 | Component | Host | Notes |
 |---|---|---|
 | Web app and landing page | Vercel | `https://veribridgeai.com` |
-| API | Render (`veribridge-api.onrender.com`) | **Currently suspended.** The service answers `503 Service Suspended`. |
+| API | Azure Container Apps (`https://api.veribridgeai.com`, Canada Central) | Docker image from GitHub Actions (GHCR), Consumption profile, min 0 / max 1 replica, 1 vCPU / 2 GiB, managed TLS certificate. Live since 2026-12-11; see [`deployment/AZURE_CONTAINER_APPS.md`](deployment/AZURE_CONTAINER_APPS.md). |
+| API (previous) | Render (`veribridge-api.onrender.com`) | Suspended for billing; kept, not deleted. Not used by the live site. |
 | Database, Auth, Storage | Supabase | Migrations are applied manually (SQL editor or the `scripts/apply_*.py` helpers). |
 | Extension | Chrome Web Store | Release build via `npm run build:release` / `npm run package:release` |
 
-Infrastructure is configured in each provider's dashboard. The repository has no deployment
-manifests (no `render.yaml`, `vercel.json` or Dockerfile) and no CI workflow. `infra/docker` and
-`infra/github-actions` are empty placeholders.
+Vercel and Supabase are configured in their dashboards (no `vercel.json`). The API is containerised
+(`apps/api/Dockerfile`), built and tested by `.github/workflows/build-api-image-amd64.yml`, and
+deployed to Azure with `deploy/azure/deploy.sh`. `deploy/oracle` is an alternative self-hosted
+setup that is not in use. `infra/docker` and `infra/github-actions` are empty placeholders.
